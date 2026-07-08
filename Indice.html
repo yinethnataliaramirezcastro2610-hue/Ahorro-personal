@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema Avanzado de Ahorro Personal</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --text-color: #2c3e50;
+            --text-muted: #7f8c8d;
+            --primary: #27ae60;
+            --primary-light: #2ecc71;
+            --accent: #2980b9;
+            --danger: #c0392b;
+            --warning: #f39c12;
+            --border-color: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            padding: 20px;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 25px;
+            background: linear-gradient(135deg, var(--primary), #1abc9c);
+            color: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        header h1 { font-size: 24pt; margin-bottom: 5px; }
+        header p { font-size: 11pt; opacity: 0.9; }
+
+        /* Diseño de rejilla responsiva mediante Flexbox/Grid alternativo */
+        .grid-layout {
+            display: flex;
+            flex-direction: row;
+            gap: 20px;
+        }
+
+        .grid-col-left {
+            flex: 0 0 35%;
+            max-width: 35%;
+        }
+
+        .grid-col-right {
+            flex: 0 0 65%;
+            max-width: 65%;
+        }
+
+        @media (max-width: 992px) {
+            .grid-layout { flex-direction: column; }
+            .grid-col-left, .grid-col-right { flex: 1 1 100%; max-width: 100%; }
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+            border: 1px solid var(--border-color);
+        }
+
+        .card h2 {
+            font-size: 14pt;
+            color: var(--text-color);
+            margin-bottom: 15px;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 8px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 10pt;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: var(--text-color);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 10pt;
+            color: var(--text-color);
+            transition: border-color 0.2s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .btn {
+            display: inline-block;
+            width: 100%;
+            padding: 11px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 10pt;
+            font-weight: bold;
+            cursor: pointer;
+            text-align: center;
+            transition: background-color 0.2s;
+        }
+
+        .btn:hover { background-color: #219653; }
+        .btn-accent { background-color: var(--accent); }
+        .btn-accent:hover { background-color: #1d6fa5; }
+        .btn-danger { background-color: var(--danger); }
+        .btn-danger:hover { background-color: #a32e22; }
+
+        .dashboard-metrics {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .metric-box {
+            background-color: var(--card-bg);
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.01);
+            border: 1px solid var(--border-color);
+        }
+
+        .metric-box h3 { font-size: 9pt; text-transform: uppercase; color: var(--text-muted); margin-bottom: 5px; }
+        .metric-box p { font-size: 16pt; font-weight: bold; color: var(--text-color); }
+
+        .search-bar {
+            background-color: #edf2f7;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 10pt;
+        }
+
+        th, td {
+            padding: 12px 10px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            background-color: #f8fafc;
+            font-weight: 600;
+            color: var(--text-color);
+        }
+
+        tr:hover { background-color: #f8fafc; }
+
+        .action-btn {
+            padding: 5px 8px;
+            font-size: 8.5pt;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            color: white;
+            margin-right: 3px;
+        }
+
+        .btn-edit { background-color: var(--accent); }
+        .btn-edit:hover { background-color: #1d6fa5; }
+        .btn-del { background-color: var(--danger); }
+        .btn-del:hover { background-color: #a32e22; }
+
+        .chart-container {
+            position: relative;
+            height: 220px;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .user-summary {
+            background-color: #f8fafc;
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 9.5pt;
+            margin-top: 10px;
+            border-left: 4px solid var(--accent);
+        }
+
+        .user-summary p { margin-bottom: 4px; }
+        .user-summary p:last-child { margin-bottom: 0; }
+
+        .tabs {
+            border-bottom: 2px solid var(--border-color);
+            margin-bottom: 15px;
+        }
+
+        .tab {
+            display: inline-block;
+            padding: 10px 20px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 10pt;
+            color: var(--text-muted);
+            border-bottom: 2px solid transparent;
+            margin-bottom: -2px;
+        }
+
+        .tab.active {
+            color: var(--accent);
+            border-bottom: 2px solid var(--accent);
+        }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Sistema de Gestión & Ahorro Personal</h1>
+        <p>Administración de metas financieras con auditoría e historial extendido</p>
+    </header>
+
+    <div class="grid-layout">
+        <div class="grid-col-left">
+            <div class="card">
+                <h2>Perfil del Usuario</h2>
+                <div class="form-group">
+                    <label for="u-nombre">Nombre Completo</label>
+                    <input type="text" id="u-nombre" class="form-control" placeholder="Ej. Juan Pérez">
+                </div>
+                <div class="form-group">
+                    <label for="u-telefono">Teléfono</label>
+                    <input type="tel" id="u-telefono" class="form-control" placeholder="Ej. +34 600 000 000">
+                </div>
+                <div class="form-group">
+                    <label for="u-correo">Correo Electrónico</label>
+                    <input type="email" id="u-correo" class="form-control" placeholder="Ej. juan@correo.com">
+                </div>
+                <button class="btn btn-accent" onclick="guardarPerfil()">Actualizar Perfil</button>
+                
+                <div id="perfil-vista" class="user-summary" style="display:none;">
+                    <p><strong>Usuario:</strong> <span id="v-nombre">-</span></p>
+                    <p><strong>Teléfono:</strong> <span id="v-telefono">-</span></p>
+                    <p><strong>Correo:</strong> <span id="v-correo">-</span></p>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Meta Financiera</h2>
+                <div class="form-group">
+                    <label for="m-monto">Monto de la Meta ($)</label>
+                    <input type="number" id="m-monto" class="form-control" placeholder="Ej. 10000" min="0">
+                </div>
+                <button class="btn" onclick="guardarMeta()">Establecer Meta</button>
+            </div>
+
+            <div class="card">
+                <h2 id="form-registro-titulo">Registrar Ahorro</h2>
+                <input type="hidden" id="edit-id">
+                <div class="form-group">
+                    <label for="a-fecha">Fecha</label>
+                    <input type="date" id="a-fecha" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="a-monto">Monto ($)</label>
+                    <input type="number" id="a-monto" class="form-control" placeholder="0.00" min="0.01" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label for="a-descripcion">Descripción</label>
+                    <input type="text" id="a-descripcion" class="form-control" placeholder="Ej. Depósito mensual" required>
+                </div>
+                <button class="btn" id="btn-guardar-ahorro" onclick="guardarAhorro()">Guardar Registro</button>
+                <button class="btn btn-danger" id="btn-cancelar-edicion" onclick="cancelarEdicion()" style="display:none; margin-top:8px;">Cancelar Edición</button>
+            </div>
+        </div>
+
+        <div class="grid-col-right">
+            <div class="dashboard-metrics">
+                <div class="metric-box">
+                    <h3>Meta Fijada</h3>
+                    <p id="lbl-meta">$0.00</p>
+                </div>
+                <div class="metric-box">
+                    <h3>Total Ahorrado</h3>
+                    <p id="lbl-total" style="color: var(--primary);">$0.00</p>
+                </div>
+                <div class="metric-box">
+                    <h3>Restante</h3>
+                    <p id="lbl-restante" style="color: var(--warning);">$0.00</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Progreso hacia el Objetivo</h2>
+                <div class="chart-container">
+                    <canvas id="chartProgreso"></canvas>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="tabs">
+                    <div class="tab active" id="tab-principal" onclick="cambiarTab('principal')">Base de Datos Principal</div>
+                    <div class="tab" id="tab-eliminados" onclick="cambiarTab('eliminados')">Historial de Eliminados</div>
+                </div>
+
+                <div class="search-bar">
+                    <input type="text" id="input-busqueda" class="form-control" placeholder="🔍 Buscar por usuario, fecha, monto o descripción..." oninput="filtrarRegistros()">
+                </div>
+
+                <div id="content-principal" class="tab-content active">
+                    <div style="overflow-x: auto;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Fecha</th>
+                                    <th>Usuario Asociado</th>
+                                    <th>Monto</th>
+                                    <th>Descripción</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabla-ahorros"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="content-eliminados" class="tab-content">
+                    <div style="overflow-x: auto;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Fecha Orig.</th>
+                                    <th>Usuario al Eliminar</th>
+                                    <th>Monto</th>
+                                    <th>Descripción</th>
+                                    <th>Fecha Eliminación</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabla-eliminados"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Inicialización de Estados usando localStorage
+    let perfil = JSON.parse(localStorage.getItem('sp_perfil')) || { nombre: '', telefono: '', correo: '' };
+    let meta = parseFloat(localStorage.getItem('sp_meta')) || 0;
+    let ahorros = JSON.parse(localStorage.getItem('sp_ahorros')) || [];
+    let eliminados = JSON.parse(localStorage.getItem('sp_eliminados')) || [];
+    let chartInstance = null;
+    let tabActual = 'principal';
+
+    document.addEventListener("DOMContentLoaded", () => {
+        document.getElementById('u-nombre').value = perfil.nombre;
+        document.getElementById('u-telefono').value = perfil.telefono;
+        document.getElementById('u-correo').value = perfil.correo;
+        document.getElementById('m-monto').value = meta > 0 ? meta : '';
+        document.getElementById('a-fecha').value = new Date().toISOString().split('T')[0];
+
+        inicializarGrafica();
+        renderizarTodo();
+    });
+
+    function guardarPerfil() {
+        perfil.nombre = document.getElementById('u-nombre').value.trim();
+        perfil.telefono = document.getElementById('u-telefono').value.trim();
+        perfil.correo = document.getElementById('u-correo').value.trim();
+        localStorage.setItem('sp_perfil', JSON.stringify(perfil));
+        renderizarPerfil();
+        renderizarTablaPrincipal();
+        alert("Perfil de usuario actualizado.");
+    }
+
+    function renderizarPerfil() {
+        if (perfil.nombre || perfil.telefono || perfil.correo) {
+            document.getElementById('v-nombre').innerText = perfil.nombre || 'No definido';
+            document.getElementById('v-telefono').innerText = perfil.telefono || 'No definido';
+            document.getElementById('v-correo').innerText = perfil.correo || 'No definido';
+            document.getElementById('perfil-vista').style.display = 'block';
+        } else {
+            document.getElementById('perfil-vista').style.display = 'none';
+        }
+    }
+
+    function guardarMeta() {
+        const valor = parseFloat(document.getElementById('m-monto').value);
+        meta = isNaN(valor) || valor < 0 ? 0 : valor;
+        localStorage.setItem('sp_meta', meta);
+        renderizarMetricasYGrafica();
+    }
+
+    function guardarAhorro() {
+        const fecha = document.getElementById('a-fecha').value;
+        const monto = parseFloat(document.getElementById('a-monto').value);
+        const descripcion = document.getElementById('a-descripcion').value.trim();
+        const editId = document.getElementById('edit-id').value;
+
+        if (!fecha || isNaN(monto) || monto <= 0 || !descripcion) {
+            alert("Complete todos los campos con datos lógicos.");
+            return;
+        }
+
+        const usuarioAsociado = perfil.nombre || "Usuario General";
+
+        if (editId === "") {
+            ahorros.push({ id: 'id_' + Date.now(), fecha, monto, descripcion, usuario: usuarioAsociado });
+        } else {
+            const index = ahorros.findIndex(item => item.id === editId);
+            if (index !== -1) {
+                ahorros[index].fecha = fecha;
+                ahorros[index].monto = monto;
+                ahorros[index].descripcion = descripcion;
+                ahorros[index].usuario = usuarioAsociado; 
+            }
+            cancelarEdicion();
+        }
+
+        localStorage.setItem('sp_ahorros', JSON.stringify(ahorros));
+        limpiarFormularioAhorro();
+        renderizarTodo();
+    }
+
+    function limpiarFormularioAhorro() {
+        document.getElementById('a-fecha').value = new Date().toISOString().split('T')[0];
+        document.getElementById('a-monto').value = '';
+        document.getElementById('a-descripcion').value = '';
+    }
+
+    function iniciarEdicion(id) {
+        const registro = ahorros.find(item => item.id === id);
+        if (!registro) return;
+
+        document.getElementById('edit-id').value = registro.id;
+        document.getElementById('a-fecha').value = registro.fecha;
+        document.getElementById('a-monto').value = registro.monto;
+        document.getElementById('a-descripcion').value = registro.descripcion;
+
+        document.getElementById('form-registro-titulo').innerText = "Modificar Registro";
+        document.getElementById('btn-guardar-ahorro').innerText = "Actualizar Cambios";
+        document.getElementById('btn-cancelar-edicion').style.display = 'block';
+    }
+
+    function cancelarEdicion() {
+        document.getElementById('edit-id').value = "";
+        document.getElementById('form-registro-titulo').innerText = "Registrar Ahorro";
+        document.getElementById('btn-guardar-ahorro').innerText = "Guardar Registro";
+        document.getElementById('btn-cancelar-edicion').style.display = 'none';
+        limpiarFormularioAhorro();
+    }
+
+    function eliminarRegistro(id) {
+        if (!confirm("¿Mover este registro al historial seguro de eliminados?")) return;
+
+        const index = ahorros.findIndex(item => item.id === id);
+        if (index !== -1) {
+            const itemEliminado = ahorros.splice(index, 1)[0];
+            const hoy = new Date();
+            
+            eliminados.push({
+                fechaOrig: itemEliminado.fecha,
+                usuario: itemEliminado.usuario,
+                monto: itemEliminado.monto,
+                descripcion: itemEliminado.descripcion,
+                fechaEliminacion: hoy.toLocaleDateString() + ' ' + hoy.toLocaleTimeString()
+            });
+
+            localStorage.setItem('sp_ahorros', JSON.stringify(ahorros));
+            localStorage.setItem('sp_eliminados', JSON.stringify(eliminados));
+
+            if (document.getElementById('edit-id').value === id) cancelarEdicion();
+            renderizarTodo();
+        }
+    }
+
+    function filtrarRegistros() {
+        const query = document.getElementById('input-busqueda').value.toLowerCase().trim();
+        if (tabActual === 'principal') renderizarTablaPrincipal(query);
+        else renderizarTablaEliminados(query);
+    }
+
+    function renderizarTablaPrincipal(filtro = '') {
+        const tbody = document.getElementById('tabla-ahorros');
+        tbody.innerHTML = '';
+
+        const datosFiltrados = ahorros.filter(item => {
+            return item.fecha.toLowerCase().includes(filtro) ||
+                   item.usuario.toLowerCase().includes(filtro) ||
+                   item.monto.toString().includes(filtro) ||
+                   item.descripcion.toLowerCase().includes(filtro);
+        });
+
+        if (datosFiltrados.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">Sin registros en la base de datos activa.</td></tr>`;
+            return;
+        }
+
+        // Ordenar de más reciente a más antiguo
+        datosFiltrados.sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
+
+        datosFiltrados.forEach(item => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><strong>${formatearFecha(item.fecha)}</strong></td>
+                <td>${item.usuario}</td>
+                <td><span style="font-weight:600; color:var(--primary);">$${item.monto.toFixed(2)}</span></td>
+                <td>${item.descripcion}</td>
+                <td>
+                    <button class="action-btn btn-edit" onclick="iniciarEdicion('${item.id}')">Editar</button>
+                    <button class="action-btn btn-del" onclick="eliminarRegistro('${item.id}')">Eliminar</button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function renderizarTablaEliminados(filtro = '') {
+        const tbody = document.getElementById('tabla-eliminados');
+        tbody.innerHTML = '';
+
+        const datosFiltrados = eliminados.filter(item => {
+            return item.fechaOrig.toLowerCase().includes(filtro) ||
+                   item.usuario.toLowerCase().includes(filtro) ||
+                   item.monto.toString().includes(filtro) ||
+                   item.descripcion.toLowerCase().includes(filtro) ||
+                   item.fechaEliminacion.toLowerCase().includes(filtro);
+        });
+
+        if (datosFiltrados.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">El historial está vacío.</td></tr>`;
+            return;
+        }
+
+        datosFiltrados.forEach(item => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${formatearFecha(item.fechaOrig)}</td>
+                <td>${item.usuario}</td>
+                <td><span style="font-weight:600; color:var(--danger);">$${item.monto.toFixed(2)}</span></td>
+                <td>${item.descripcion}</td>
+                <td style="color:var(--text-muted); font-size:9pt;">${item.fechaEliminacion}</td>
+            `;
+            tbody.insertBefore(tr, tbody.firstChild); // Mostrar últimos eliminados primero
+        });
+    }
+
+    function renderizarMetricasYGrafica() {
+        let totalAhorrado = 0;
+        ahorros.forEach(item => totalAhorrado += item.monto);
+        let restante = meta - totalAhorrado;
+        if (restante < 0) restante = 0;
+
+        document.getElementById('lbl-meta').innerText = `$${meta.toFixed(2)}`;
+        document.getElementById('lbl-total').innerText = `$${totalAhorrado.toFixed(2)}`;
+        document.getElementById('lbl-restante').innerText = `$${restante.toFixed(2)}`;
+
+        if (chartInstance) {
+            if (meta === 0 && totalAhorrado === 0) {
+                chartInstance.data.datasets[0].data = [0, 100];
+                chartInstance.data.labels = ['Sin ahorros', 'Meta vacía'];
+                chartInstance.data.datasets[0].backgroundColor = ['#e2e8f0', '#cbd5e1'];
+            } else {
+                chartInstance.data.datasets[0].data = [totalAhorrado, restante];
+                chartInstance.data.labels = ['Ahorrado ($)', 'Faltante ($)'];
+                chartInstance.data.datasets[0].backgroundColor = ['#27ae60', '#f39c12'];
+            }
+            chartInstance.update();
+        }
+    }
+
+    function inicializarGrafica() {
+        const ctx = document.getElementById('chartProgreso').getContext('2d');
+        chartInstance = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Ahorrado ($)', 'Faltante ($)'],
+                datasets: [{ data: [0, 0], backgroundColor: ['#27ae60', '#f39c12'], borderWidth: 1 }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } },
+                cutout: '70%'
+            }
+        });
+    }
+
+    function renderizarTodo() {
+        renderPerfil();
+        renderizarMetricasYGrafica();
+        filtrarRegistros();
+    }
+
+    function cambiarTab(tab) {
+        tabActual = tab;
+        document.getElementById('tab-principal').classList.toggle('active', tab === 'principal');
+        document.getElementById('tab-eliminados').classList.toggle('active', tab === 'eliminados');
+        document.getElementById('content-principal').classList.toggle('active', tab === 'principal');
+        document.getElementById('content-eliminados').classList.toggle('active', tab === 'eliminados');
+        document.getElementById('input-busqueda').value = ''; // Limpiar buscador al cambiar de sección
+        filtrarRegistros();
+    }
+
+    function formatearFecha(fechaStr) {
+        if (!fechaStr) return '';
+        const partes = fechaStr.split('-');
+        return partes.length === 3 ? `${partes[2]}/${partes[1]}/${partes[0]}` : fechaStr;
+    }
+</script>
+</body>
+</html>
